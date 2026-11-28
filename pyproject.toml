@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "calibre-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for a Calibre ebook library"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "letonga" }]
+keywords = ["calibre", "mcp", "ebooks", "llm"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Indexing",
+]
+dependencies = ["mcp>=1.0,<2"]
+
+[project.scripts]
+calibre-mcp = "calibre_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/gletonai/calibre-mcp"
+Source = "https://github.com/gletonai/calibre-mcp"
+
+[tool.hatch.build.targets.wheel]
+packages = ["calibre_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["calibre_mcp", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
