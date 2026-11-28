@@ -64,6 +64,45 @@ Register it with Claude Code:
 claude mcp add -s user calibre-mcp -- calibre-mcp --library "/home/you/Calibre Library"
 ```
 
+### Using a running calibre-server instead
+
+If the library belongs to a service account you cannot read (a common setup:
+`calibre-server` runs as `calibre` and owns the files), point the server at
+Calibre's own HTTP interface instead. Nothing needs filesystem access then:
+
+```sh
+claude mcp add -s user calibre-mcp -- calibre-mcp \
+    --url http://127.0.0.1:8080 --user agent --password-file ~/.config/calibre-mcp/pw
+```
+
+Create a **read-only** account for it, so it can never modify the library.
+`--manage-users` takes subcommands: everything after `--` is the subcommand,
+and `--readonly` is a flag (it is never prompt-driven):
+
+```sh
+printf '%s' "$PASSWORD" | sudo -u calibre calibre-server \
+    --userdb=/var/lib/calibre/users.sqlite --manage-users -- add agent --readonly
+
+# for an account that already exists:
+calibre-server --userdb=/var/lib/calibre/users.sqlite --manage-users -- readonly agent set
+calibre-server --userdb=/var/lib/calibre/users.sqlite --manage-users -- readonly agent show
+```
+
+Credentials come from `--password`, `--password-file` (mode 0600), or
+`CALIBRE_MCP_PASSWORD`; the user name from `--user` or `CALIBRE_MCP_USER`. A
+rejected login is a hard error naming the problem — it is never reported as an
+empty library.
+
+The HTTP backend uses the JSON endpoints Calibre's own web reader uses
+(`/interface-data/get-books`, `more-books`, `book-metadata`, `tag-browser`,
+`/get/<fmt>/<id>`), so it inherits Calibre's query parser and facet counts. Two
+things follow: it needs a running `calibre-server`, and those endpoints are
+internal to Calibre rather than a documented API, so a Calibre upgrade can
+move them. The filesystem backend has no such coupling and is the default.
+
+Downloaded books are cached under `~/.cache/calibre-mcp` (`--cache-dir`) so
+`read_book` does not re-fetch them.
+
 ## Scope
 
 Read-only on purpose. Metadata edits, imports and conversions belong in Calibre,
